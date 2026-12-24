@@ -1,73 +1,132 @@
 # Tadashii Med AI
 
-A software-first healthcare companion project. The long-term vision is to help people organize personal health information, connect supported devices and health systems, and help patients and clinicians use that information responsibly.
+A local health-journal prototype built with Flask and SQLite. It is a
+learning project for organising personal health notes on your own computer —
+not a medical product.
 
-## First milestone: safe PC prototype
+> **Demo disclaimer:** All data in this project is fictional demo data. The
+> app does not diagnose illness, recommend or prescribe medication, calculate
+> dosages, or monitor medical emergencies. The Care Directory listings are
+> invented placeholders, not real doctors, hospitals, or pharmacies. In a
+> real emergency, call your local emergency number immediately.
 
-A local Flask web application with SQLite storage for learning and interface experimentation. It lets a user:
+## Features
 
-1. **Record a health journal entry**: Add personal notes, dates, and self-reported symptoms with input validation and CSRF protection.
-2. **Review and edit entries**: View, update, or remove fictional demo notes.
-3. **Generate a Doctor Summary**: A date-filtered, printable clinical discussion aid that clearly labels all content as self-reported and non-clinical.
-4. **Browse a sample Care Directory**: A simulated directory of doctors, hospitals, and pharmacies for interface layout and navigation practice.
+- **Health Journal (`/`)** — create, view, edit, and delete journal entries
+  (date, title, self-reported symptoms, notes) with server-side validation
+  (date format, title ≤ 100 characters, symptoms ≤ 500, notes ≤ 5,000).
+- **Doctor Summary (`/summary`)** — date-range filtered, printable view of
+  entries to support a conversation with a clinician. Every note is labelled
+  as self-reported and non-clinical.
+- **Care Directory (`/directory`)** — fictional doctors, hospitals, and
+  pharmacies with category tabs and keyword search (name, role, facility,
+  address, languages, accessibility, services).
+- **CSRF protection** — every form carries a per-session token; POST requests
+  without a valid token are rejected with HTTP 400.
+- **Local-only storage** — entries live in a local SQLite file
+  (`instance/tadashii_demo.db`). No accounts, no telemetry, no cloud sync.
+- **Demo disclaimers on every screen**, plus friendly 400/404 error pages.
 
-All data is strictly fictional demo data. The prototype does not diagnose illness, recommend medications, calculate dosages, prescribe treatments, or monitor medical emergencies.
+## Tech stack
 
-## Safety & Design Principles
+- Python 3.11+
+- Flask >= 3.1, < 4.0 (only runtime dependency)
+- SQLite (Python standard library)
+- Jinja2 templates + plain CSS (no JavaScript framework)
+- pytest for tests (development only)
 
-- **Patient Ownership**: The person controls their notes and can choose what to print or discuss.
-- **Source & Date Clarity**: Every summary note explicitly states its date and source ("User-entered journal note").
-- **Strictly Local Storage**: Stored exclusively in a local SQLite file in `instance/tadashii_demo.db`. No network telemetry, cloud synchronization, or remote servers.
-- **No Diagnostic or Prescription Claims**: The prototype does not evaluate medical conditions, recommend medication, adjust dosages, or monitor emergencies.
-- **No Hardware Pretenses**: The software does not simulate or pretend to read vitals (such as heart rate or oxygen levels) without actual hardware sensors.
-- **Clear Demo Disclaimers**: Every screen features educational banners and fictional data notices.
+## Project structure
 
-## Prototype Screens & Navigation
+```text
+tadashii-med-ai/
+├── app.py                  # Entry point: python app.py -> http://127.0.0.1:5000
+├── tadashii/
+│   ├── __init__.py         # App factory, config, CSRF hook, template filter, error handlers
+│   ├── db.py               # SQLite helpers (get_db, db_session, initialize_database)
+│   ├── data.py             # Fictional Care Directory sample data
+│   └── routes.py           # Journal / summary / directory routes + form validation
+├── templates/              # Jinja2 templates (base, index, summary, directory, edit, error)
+├── static/style.css
+├── tests/test_app.py       # pytest + Flask test client (temporary database)
+├── requirements.txt        # Runtime dependency (Flask)
+├── requirements-dev.txt    # Test dependency (pytest)
+└── LICENSE                 # MIT
+```
 
-- **Health Journal (`/`)**: Main hub to record, edit, and review personal journal entries.
-- **Doctor Summary (`/summary`)**: Date-range filtered report optimized for printing or PDF export with prominent provenance disclaimers.
-- **Care Directory (`/directory`)**: Simulated directory with category tabs (Doctors, Hospitals, Pharmacies), keyword search (supporting services, languages, accessibility), and emergency safety notices.
-- **Edit Note (`/entries/<id>/edit`)**: Accessible form for updating previous entries with CSRF validation.
+## Setup and run
 
-## Run the prototype on Windows
+### Windows (PowerShell)
 
-### Prerequisites
-- Windows 10 or 11
-- Python 3.11 or newer
+```powershell
+cd tadashii-med-ai
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python app.py
+```
 
-### Steps in PowerShell
+If script execution is restricted, run the venv Python directly instead of
+activating: `.\.venv\Scripts\python.exe app.py`.
 
-1. Open PowerShell and navigate to the project directory:
+### macOS / Linux
 
-   ```powershell
-   cd tadashii-med-ai
-   ```
+```bash
+cd tadashii-med-ai
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python app.py
+```
 
-2. If you are using the existing virtual environment:
+Then open <http://127.0.0.1:5000> in your browser. The server binds to
+`127.0.0.1` only, so it is not reachable from other devices. Press `Ctrl+C`
+to stop it. The SQLite database is created automatically at
+`instance/tadashii_demo.db` on first run.
 
-   ```powershell
-   .\.venv\Scripts\Activate.ps1
-   ```
+Optionally set `TADASHII_SESSION_KEY` in the environment to use a fixed
+session key; otherwise a fresh random key is generated on each run (fine for
+this local prototype).
 
-   *(If virtual environment script execution is restricted, you can run directly with `.\.venv\Scripts\python.exe app.py` or use system Python).*
+## Running the tests
 
-3. Ensure dependencies are installed (Flask >= 3.1, < 4.0):
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
 
-   ```powershell
-   python -m pip install -r requirements.txt
-   ```
+The tests use Flask's test client with a temporary database, so your real
+`instance/tadashii_demo.db` is never touched. They cover: index page load,
+entry creation with CSRF token, invalid date/title rejection, POST without
+CSRF returning 400, summary page and date filtering, directory page and
+category filter, edit/delete, and the 404 page.
 
-4. Start the local server:
+## Screenshots
 
-   ```powershell
-   python app.py
-   ```
+<!-- TODO: add screenshots of the Journal, Doctor Summary, and Care
+     Directory screens here (e.g. docs/screenshots/journal.png). -->
 
-5. Open your web browser and visit:
+Screenshots will be added here. For now, run the app locally to see the
+three screens: Health Journal, Doctor Summary, and Care Directory.
 
-   [http://127.0.0.1:5000](http://127.0.0.1:5000)
+## Safety and design principles
 
-6. Press `Ctrl+C` in your PowerShell window to stop the server when finished.
+- **Patient ownership:** the person controls their notes and chooses what to
+  print or discuss.
+- **Source and date clarity:** every summary note states its date and source
+  ("User-entered journal note").
+- **Strictly local:** no network telemetry, cloud synchronisation, or remote
+  servers.
+- **No diagnostic or prescription claims**, and no simulated vitals without
+  real hardware sensors.
+- **Clear demo disclaimers** on every screen.
 
-> [!NOTE]
-> This is an educational learning prototype without production user accounts, clinical validation, or encrypted storage at rest. Always use fictional information. In any real-life medical emergency, call 911 or your local emergency service immediately.
+## Limitations
+
+This is an educational prototype: no user accounts or authentication, no
+encryption at rest, and no clinical validation. Always use fictional
+information. In any real-life medical emergency, call your local emergency
+number immediately.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
