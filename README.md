@@ -1,5 +1,7 @@
 # Tadashii Med AI
 
+[![CI](https://github.com/Kushagra-nirmal/tadashii-med-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/Kushagra-nirmal/tadashii-med-ai/actions/workflows/ci.yml)
+
 A local health-journal prototype built with Flask and SQLite. It is a
 learning project for organising personal health notes on your own computer —
 not a medical product.
@@ -102,8 +104,13 @@ category filter, edit/delete, and the 404 page.
 
 ## Screenshots
 
-<!-- TODO: add screenshots of the Journal, Doctor Summary, and Care
-     Directory screens here (e.g. docs/screenshots/journal.png). -->
+## Screenshots
+
+| Health Journal | Doctor Summary | Care Directory |
+|---|---|---|
+| ![Health Journal](docs/screenshots/journal.png) | ![Doctor Summary](docs/screenshots/summary.png) | ![Care Directory](docs/screenshots/directory.png) |
+
+_Real screenshots of the app running locally with fictional demo data._
 
 Screenshots will be added here. For now, run the app locally to see the
 three screens: Health Journal, Doctor Summary, and Care Directory.
