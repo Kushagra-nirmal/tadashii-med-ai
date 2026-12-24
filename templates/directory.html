@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Care Directory (Fictional Demo){% endblock %}
+
+{% block content %}
+  <section class="page-heading">
+    <div>
+      <p class="eyebrow">FICTIONAL SAMPLE DIRECTORY</p>
+      <h1>Care directory</h1>
+      <p class="intro">
+        Simulated listings of doctors, hospitals, and pharmacies for interface demonstration.
+        All entries are fictional test placeholders.
+      </p>
+    </div>
+    <div class="directory-status-pill" aria-label="Demo notice">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span>Simulated demo data only</span>
+    </div>
+  </section>
+
+  <!-- Emergency & Safety Notice -->
+  <section class="directory-safety-banner" role="region" aria-label="Medical safety notice">
+    <div class="safety-banner-icon" aria-hidden="true">⚠️</div>
+    <div class="safety-banner-body">
+      <h2>Important: this is not real healthcare assistance</h2>
+      <p>
+        <strong>In a medical emergency:</strong> Call <strong>911</strong> or your local emergency service immediately. This local educational software does not monitor health events, handle emergency calls, triage symptoms, or dispatch care.
+      </p>
+      <p class="safety-subtext">
+        <strong>Fictional listings:</strong> The providers and facilities below are entirely simulated for software design practice. None are real clinicians or live clinics, and none are verified, endorsed, or taking appointments.
+      </p>
+    </div>
+  </section>
+
+  <!-- Filter & Search Controls -->
+  <section class="panel directory-controls" aria-label="Directory filter and search">
+    <div class="directory-tabs-row">
+      <nav class="category-tabs" aria-label="Filter by provider category">
+        <a href="{{ url_for('directory', q=search_query) }}"
+           class="tab-link {% if selected_category == 'all' %}active{% endif %}"
+           {% if selected_category == 'all' %}aria-current="page"{% endif %}>
+          <span>All Listings</span>
+          <span class="tab-count">{{ counts.all }}</span>
+        </a>
+        <a href="{{ url_for('directory', category='doctors', q=search_query) }}"
+           class="tab-link {% if selected_category == 'doctors' %}active{% endif %}"
+           {% if selected_category == 'doctors' %}aria-current="page"{% endif %}>
+          <span>Doctors / Clinicians</span>
+          <span class="tab-count">{{ counts.doctors }}</span>
+        </a>
+        <a href="{{ url_for('directory', category='hospitals', q=search_query) }}"
+           class="tab-link {% if selected_category == 'hospitals' %}active{% endif %}"
+           {% if selected_category == 'hospitals' %}aria-current="page"{% endif %}>
+          <span>Hospitals / Urgent Care</span>
+          <span class="tab-count">{{ counts.hospitals }}</span>
+        </a>
+        <a href="{{ url_for('directory', category='pharmacies', q=search_query) }}"
+           class="tab-link {% if selected_category == 'pharmacies' %}active{% endif %}"
+           {% if selected_category == 'pharmacies' %}aria-current="page"{% endif %}>
+          <span>Pharmacies</span>
+          <span class="tab-count">{{ counts.pharmacies }}</span>
+        </a>
+      </nav>
+    </div>
+
+    <form action="{{ url_for('directory') }}" method="get" class="directory-search-form" role="search">
+      {% if selected_category != 'all' %}
+        <input type="hidden" name="category" value="{{ selected_category }}">
+      {% endif %}
+      <label for="directory-search" class="sr-only">Search fictional listings</label>
+      <div class="search-input-wrapper">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input
+          id="directory-search"
+          name="q"
+          type="search"
+          value="{{ search_query }}"
+          placeholder="Search by name, clinic, specialty, service, or language..."
+          maxlength="80"
+          aria-describedby="search-hint"
+        >
+      </div>
+      <button class="button button-primary search-submit" type="submit">Search</button>
+      {% if search_query or selected_category != 'all' %}
+        <a class="button button-secondary reset-button" href="{{ url_for('directory') }}">Reset filters</a>
+      {% endif %}
+    </form>
+    <p id="search-hint" class="search-hint">Sample search ideas: "Pediatrics", "Spanish", "Cedar", "wheelchair", "pharmacy"</p>
+  </section>
+
+  <!-- Results Summary Header -->
+  <div class="results-meta-row" aria-live="polite">
+    <p class="results-count">
+      Showing <strong>{{ filtered_count }}</strong> of {{ total_count }} fictional listings
+      {% if search_query %} matching “<strong>{{ search_query }}</strong>”{% endif %}
+      {% if selected_category != 'all' %} in <em>{{ selected_category }}</em>{% endif %}
+    </p>
+    <div class="results-badge-legend">
+      <span class="legend-badge">Simulated Profiles</span>
+      <span class="legend-badge">Non-Clinical Demo</span>
+    </div>
+  </div>
+
+  <!-- Listings Grid -->
+  {% if listings %}
+    <div class="directory-grid" role="list">
+      {% for item in listings %}
+        <article class="directory-card" id="{{ item.id }}" role="listitem" aria-labelledby="heading-{{ item.id }}">
+          <header class="card-header">
+            <div class="card-badge-row">
+              <span class="badge {{ item.badge_class }}">{{ item.category_label }}</span>
+              <span class="badge badge-fictional-tag" title="Simulated demo data">Fictional Profile</span>
+            </div>
+            <h2 id="heading-{{ item.id }}" class="listing-title">{{ item.name }}</h2>
+            <p class="listing-role">{{ item.role }}</p>
+            <p class="listing-facility"><span class="detail-label">Facility:</span> {{ item.facility }}</p>
+          </header>
+
+          <div class="card-body">
+            <div class="detail-group">
+              <div class="detail-item">
+                <span class="detail-icon" aria-hidden="true">📍</span>
+                <div>
+                  <span class="detail-label">Simulated Address</span>
+                  <p class="detail-value">{{ item.address }}</p>
+                </div>
+              </div>
+
+              <div class="detail-item">
+                <span class="detail-icon" aria-hidden="true">📞</span>
+                <div>
+                  <span class="detail-label">Simulated Phone (Demo Line Only)</span>
+                  <p class="detail-value">{{ item.phone }}</p>
+                </div>
+              </div>
+
+              <div class="detail-item">
+                <span class="detail-icon" aria-hidden="true">🕒</span>
+                <div>
+                  <span class="detail-label">Simulated Hours</span>
+                  <p class="detail-value">{{ item.hours }}</p>
+                </div>
+              </div>
+
+              <div class="detail-item">
+                <span class="detail-icon" aria-hidden="true">🗣️</span>
+                <div>
+                  <span class="detail-label">Languages Noted</span>
+                  <p class="detail-value">{{ item.languages }}</p>
+                </div>
+              </div>
+            </div>
+
+            {% if item.services %}
+              <div class="services-block">
+                <span class="detail-label">Sample Services (Simulated)</span>
+                <ul class="services-chips" role="list">
+                  {% for service in item.services %}
+                    <li class="service-chip">{{ service }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+            {% endif %}
+
+            {% if item.accessibility %}
+              <div class="accessibility-block">
+                <span class="detail-label">Accessibility Features Noted</span>
+                <p class="accessibility-value"><span aria-hidden="true">♿ </span>{{ item.accessibility }}</p>
+              </div>
+            {% endif %}
+          </div>
+
+          <footer class="card-footer">
+            <div class="card-demo-disclaimer" role="note">
+              <span class="caution-mini-icon" aria-hidden="true">ℹ</span>
+              <span>{{ item.demo_note }}</span>
+            </div>
+          </footer>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <section class="empty-state directory-empty" aria-live="polite">
+      <div class="empty-art" aria-hidden="true"><span></span><span></span><span></span></div>
+      <h2>No fictional listings matched your search</h2>
+      <p>No sample entries match your current search criteria or category filter.</p>
+      <a class="button button-primary" href="{{ url_for('directory') }}">View all fictional listings</a>
+    </section>
+  {% endif %}
+
+  <!-- Quick Cross Navigation -->
+  <nav class="cross-nav-panel" aria-label="Secondary navigation">
+    <div>
+      <h3>Continue exploring this prototype</h3>
+      <p>Navigate back to your personal health notes or generate a printable summary.</p>
+    </div>
+    <div class="cross-nav-links">
+      <a class="button button-secondary" href="{{ url_for('index') }}">← Go to Health Journal</a>
+      <a class="button button-secondary" href="{{ url_for('summary') }}">Prepare Doctor Summary ↗</a>
+    </div>
+  </nav>
+{% endblock %}

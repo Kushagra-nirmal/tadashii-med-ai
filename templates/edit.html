@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Edit entry · {{ entry['title'] }}{% endblock %}
+{% block content %}
+  <section class="page-heading compact-heading">
+    <div>
+      <p class="eyebrow">EDIT SAVED NOTE</p>
+      <h1>Edit journal entry</h1>
+      <p class="intro">Update this fictional demo record. Changes will be saved to your local database.</p>
+    </div>
+    <a class="back-link" href="{{ url_for('index') }}">← Back to journal</a>
+  </section>
+
+  <section class="panel edit-panel" aria-labelledby="edit-form-title">
+    <div class="panel-heading">
+      <div class="icon-tile" aria-hidden="true">✏️</div>
+      <div>
+        <h2 id="edit-form-title">Modify note details</h2>
+        <p>Originally recorded on {{ entry['created_at'][:10] }}</p>
+      </div>
+    </div>
+
+    <form action="{{ url_for('update_entry', entry_id=entry['id']) }}" method="post" class="entry-form" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-field">
+        <label for="entry_date">
+          <span>Date of entry</span>
+          <span class="required-indicator" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="entry_date"
+          name="entry_date"
+          type="date"
+          value="{{ entry['entry_date'] }}"
+          required
+          aria-required="true"
+          aria-describedby="edit-date-hint"
+        >
+        <span id="edit-date-hint" class="field-hint">Format: YYYY-MM-DD</span>
+      </div>
+
+      <div class="form-field">
+        <label for="title">
+          <span>Short title or topic</span>
+          <span class="required-indicator" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="title"
+          name="title"
+          type="text"
+          maxlength="100"
+          value="{{ entry['title'] }}"
+          required
+          aria-required="true"
+          aria-describedby="edit-title-hint"
+        >
+        <span id="edit-title-hint" class="field-hint">Brief summary (up to 100 characters)</span>
+      </div>
+
+      <div class="form-field">
+        <label for="symptoms">
+          <span>Symptoms or sensations</span>
+          <span class="optional-tag">Optional</span>
+        </label>
+        <input
+          id="symptoms"
+          name="symptoms"
+          type="text"
+          maxlength="500"
+          value="{{ entry['symptoms'] }}"
+          aria-describedby="edit-symptoms-hint"
+        >
+        <span id="edit-symptoms-hint" class="field-hint">Describe how you felt (up to 500 characters)</span>
+      </div>
+
+      <div class="form-field">
+        <label for="notes">
+          <span>Detailed notes</span>
+          <span class="required-indicator" aria-hidden="true">*</span>
+        </label>
+        <textarea
+          id="notes"
+          name="notes"
+          rows="7"
+          maxlength="5000"
+          required
+          aria-required="true"
+          aria-describedby="edit-notes-hint"
+        >{{ entry['notes'] }}</textarea>
+        <span id="edit-notes-hint" class="field-hint">Personal context and observations (up to 5,000 characters)</span>
+      </div>
+
+      <div class="form-actions">
+        <button class="button button-primary" type="submit">
+          <span>Save changes</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <a class="button button-secondary" href="{{ url_for('index') }}">Cancel</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f5">
+  <title>{% block title %}Health journal{% endblock %} · Tadashii Med AI</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-main">
+        <a class="brand" href="{{ url_for('index') }}" aria-label="Tadashii Med AI home">
+          <span class="brand-mark" aria-hidden="true">T</span>
+          <span>
+            <strong>Tadashii</strong>
+            <small>MED AI · LEARNING PROTOTYPE</small>
+          </span>
+        </a>
+
+        <nav class="main-nav" aria-label="Primary site navigation">
+          <ul class="nav-list" role="list">
+            <li>
+              <a href="{{ url_for('index') }}"
+                 class="nav-link {% if request.endpoint in ['index', 'create_entry', 'edit_entry'] %}active{% endif %}"
+                 {% if request.endpoint in ['index', 'create_entry'] %}aria-current="page"{% endif %}>
+                <span class="nav-icon" aria-hidden="true">📓</span>
+                <span>Health Journal</span>
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('summary') }}"
+                 class="nav-link {% if request.endpoint == 'summary' %}active{% endif %}"
+                 {% if request.endpoint == 'summary' %}aria-current="page"{% endif %}>
+                <span class="nav-icon" aria-hidden="true">📋</span>
+                <span>Doctor Summary</span>
+              </a>
+            </li>
+            <li>
+              <a href="{{ url_for('directory') }}"
+                 class="nav-link {% if request.endpoint == 'directory' %}active{% endif %}"
+                 {% if request.endpoint == 'directory' %}aria-current="page"{% endif %}>
+                <span class="nav-icon" aria-hidden="true">🏥</span>
+                <span>Care Directory</span>
+                <span class="badge-fictional" aria-hidden="true">Demo</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <div class="topbar-status">
+        <span class="local-label" title="App runs strictly locally on 127.0.0.1">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>Local demo</span>
+        </span>
+      </div>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <div class="demo-notice" role="region" aria-label="Educational demo disclaimer">
+        <span class="notice-icon" aria-hidden="true">i</span>
+        <div class="notice-content">
+          <p>
+            <strong>Educational prototype only.</strong> Use fictional information here.
+            This project is designed for learning and software experimentation. It does not provide medical diagnosis, treatment recommendations, prescription advice, or emergency care, and it is not verified for real clinical health records.
+          </p>
+        </div>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="flash-stack" role="status" aria-live="polite">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </div>
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+      <div class="footer-content">
+        <p><strong>Tadashii Med AI</strong> · Safe Local Learning Prototype</p>
+        <p>Demo data stays stored in a local SQLite file in this project folder on your computer. No external telemetry, cloud synchronization, or patient identifiers are used.</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

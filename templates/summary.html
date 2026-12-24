@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}Doctor summary{% endblock %}
+{% block content %}
+  <section class="page-heading compact-heading">
+    <div>
+      <p class="eyebrow">REVIEW BEFORE SHARING</p>
+      <h1>Doctor summary</h1>
+      <p class="intro">
+        A printable, date-filtered compilation of your personal notes to assist discussion with your physician.
+      </p>
+    </div>
+    <div class="heading-nav-links">
+      <a class="back-link" href="{{ url_for('index') }}">← Back to journal</a>
+      <a class="back-link" href="{{ url_for('directory') }}">Care directory →</a>
+    </div>
+  </section>
+
+  <!-- Date Range Filter -->
+  <section class="panel summary-filter" aria-labelledby="date-range-title">
+    <div class="summary-filter-copy">
+      <h2 id="date-range-title">Filter by date range</h2>
+      <p>Select dates to include only notes from a specific period, or leave blank to show all.</p>
+    </div>
+    <form action="{{ url_for('summary') }}" method="get" class="date-filter-form" role="search">
+      <div class="filter-inputs-group">
+        <div class="date-input-wrap">
+          <label for="start">From date</label>
+          <input
+            id="start"
+            name="start"
+            type="date"
+            value="{{ start_date }}"
+            aria-describedby="filter-hint"
+          >
+        </div>
+        <div class="date-input-wrap">
+          <label for="end">To date</label>
+          <input
+            id="end"
+            name="end"
+            type="date"
+            value="{{ end_date }}"
+            aria-describedby="filter-hint"
+          >
+        </div>
+      </div>
+      <div class="filter-actions-group">
+        <button class="button button-primary" type="submit">Update summary</button>
+        {% if start_date or end_date %}
+          <a class="button button-secondary" href="{{ url_for('summary') }}">Reset dates</a>
+        {% endif %}
+      </div>
+    </form>
+    <span id="filter-hint" class="sr-only">Date filter in YYYY-MM-DD format</span>
+  </section>
+
+  <!-- Printable Summary Document -->
+  <section class="summary-paper" aria-labelledby="summary-title">
+    <header class="summary-paper-head">
+      <div>
+        <p class="eyebrow">TADASHII MED AI · PATIENT DISCUSSION AID</p>
+        <h2 id="summary-title">Personal health journal summary</h2>
+        <p class="summary-range">
+          <strong>Covered range:</strong>
+          {% if start_date and end_date %}
+            {{ start_date|format_date }} to {{ end_date|format_date }}
+          {% elif start_date %}
+            From {{ start_date|format_date }} onwards
+          {% elif end_date %}
+            Up to {{ end_date|format_date }}
+          {% else %}
+            All recorded dates
+          {% endif %}
+        </p>
+        <p class="summary-meta-date">
+          <small>Document prepared locally on: {{ today|format_date }}</small>
+        </p>
+      </div>
+      <div class="summary-badge-column">
+        <span class="summary-total">{{ entries|length }} {{ 'entry' if entries|length == 1 else 'entries' }}</span>
+        <span class="paper-watermark">Educational Prototype</span>
+      </div>
+    </header>
+
+    <!-- Clear Provenance & Medical Disclaimer -->
+    <div class="summary-caution" role="region" aria-label="Clinical notice and document provenance">
+      <div class="caution-header">
+        <span class="caution-icon" aria-hidden="true">⚠️</span>
+        <strong>Document Provenance & Clinical Notice</strong>
+      </div>
+      <ul class="caution-bullet-list">
+        <li>
+          <strong>Source:</strong> All information in this document was self-reported and manually entered by the patient. No entries were created or verified by a medical professional.
+        </li>
+        <li>
+          <strong>Not a Medical Diagnosis:</strong> This summary does NOT contain clinical evaluations, automated vital sign measurements, treatment plans, or prescription authorizations.
+        </li>
+        <li>
+          <strong>Intended Use:</strong> Prepared as a patient-owned conversation starter for discussion during a routine healthcare consultation.
+        </li>
+      </ul>
+    </div>
+
+    <!-- Entries Content -->
+    {% if entries %}
+      <div class="summary-entries" role="list">
+        {% for entry in entries %}
+          <article class="summary-entry" role="listitem">
+            <div class="summary-entry-date">
+              <time datetime="{{ entry['entry_date'] }}">{{ entry['entry_date']|format_date }}</time>
+              <span class="iso-date-sub">{{ entry['entry_date'] }}</span>
+            </div>
+            <div class="summary-entry-content">
+              <h3>{{ entry['title'] }}</h3>
+              {% if entry['symptoms'] %}
+                <p class="summary-line">
+                  <strong>Self-reported symptoms:</strong>
+                  <span>{{ entry['symptoms'] }}</span>
+                </p>
+              {% endif %}
+              <p class="summary-line">
+                <strong>Patient notes:</strong>
+                <span>{{ entry['notes'] }}</span>
+              </p>
+              <div class="source-stamp">
+                <span class="stamp-pill">Source: User-entered journal entry</span>
+                <span class="stamp-info">Recorded into local SQLite storage</span>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="summary-empty">
+        <h3>No journal entries found in this date range</h3>
+        <p>Try selecting a broader date range or return to the journal to add fictional test notes.</p>
+        <a class="button button-secondary" href="{{ url_for('summary') }}">Show all dates</a>
+      </div>
+    {% endif %}
+
+    <footer class="summary-paper-footer">
+      <p>
+        <strong>Tadashii Med AI Prototype</strong> · Local demonstration system. Not validated for production medical records.
+      </p>
+    </footer>
+  </section>
+
+  <!-- Summary Action Buttons -->
+  <div class="summary-actions">
+    <a class="button button-secondary" href="{{ url_for('index') }}">Return to journal</a>
+    <button class="button button-primary" type="button" onclick="window.print()">
+      <span>Print or save as PDF</span>
+      <span aria-hidden="true">🖨️</span>
+    </button>
+  </div>
+{% endblock %}
